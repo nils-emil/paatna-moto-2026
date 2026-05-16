@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const dateFormatter = new Intl.DateTimeFormat('et-EE', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Layout title={`${post.data.title} · Rakvere → Stelvio`} description={post.data.summary}>
+  <article>
+    <header class="post-header">
+      <p class="meta">
+        <time datetime={post.data.date.toISOString()}>
+          {dateFormatter.format(post.data.date)}
+        </time>
+        {post.data.location && <span> · {post.data.location}</span>}
+      </p>
+      <h1>{post.data.title}</h1>
+      {post.data.summary && <p class="summary">{post.data.summary}</p>}
+    </header>
+    <div class="post-body">
+      <Content />
+    </div>
+    <p class="back"><a href="/">← Tagasi postituste juurde</a></p>
+  </article>
+</Layout>
+
+<style>
+  .post-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .summary {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .post-body :global(p),
+  .post-body :global(ul),
+  .post-body :global(ol),
+  .post-body :global(blockquote) {
+    margin: 1rem 0;
+  }
+
+  .post-body :global(blockquote) {
+    border-left: 3px solid var(--border);
+    padding-left: 1rem;
+    color: var(--muted);
+  }
+
+  .post-body :global(pre) {
+    background: #f0f0eb;
+    padding: 1rem;
+    border-radius: 4px;
+    overflow-x: auto;
+  }
+
+  .back {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .back a:hover {
+    color: var(--accent);
+  }
+</style>
